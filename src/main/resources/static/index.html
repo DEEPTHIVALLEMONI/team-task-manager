@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TeamTask — Project Manager</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{
+    --bg:#0f0f1a;--card:#1a1a2e;--border:#2a2a4a;
+    --text:#e2e8f0;--muted:#94a3b8;
+    --primary:#6c47ff;--primary-dark:#5535dd;
+    --green:#22c55e;--red:#ef4444;--yellow:#f59e0b;--blue:#3b82f6;
+  }
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;min-height:100vh;}
+  .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;}
+  .auth-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:36px;width:380px;}
+  .auth-box h1{font-size:1.5rem;margin-bottom:4px;color:var(--primary);}
+  .auth-box p{color:var(--muted);font-size:0.85rem;margin-bottom:24px;}
+  .form-group{margin-bottom:14px;}
+  .form-group label{display:block;font-size:0.82rem;color:var(--muted);margin-bottom:5px;}
+  input,select,textarea{width:100%;background:#0f0f1a;border:1px solid var(--border);
+    border-radius:8px;color:var(--text);padding:10px 14px;font-size:0.9rem;
+    font-family:inherit;outline:none;transition:border-color 0.2s;}
+  input:focus,select:focus,textarea:focus{border-color:var(--primary);}
+  textarea{resize:vertical;min-height:80px;}
+  .btn{width:100%;padding:11px;border-radius:8px;border:none;cursor:pointer;font-weight:600;font-size:0.9rem;transition:all 0.2s;}
+  .btn-primary{background:var(--primary);color:white;}
+  .btn-primary:hover{background:var(--primary-dark);}
+  .auth-switch{text-align:center;margin-top:16px;font-size:0.85rem;color:var(--muted);}
+  .auth-switch span{color:var(--primary);cursor:pointer;font-weight:600;}
+  .error-msg{color:var(--red);font-size:0.82rem;margin-top:8px;text-align:center;}
+  .app-wrap{display:none;}
+  header{background:var(--card);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;}
+  .logo{font-size:1.2rem;font-weight:700;color:var(--primary);}
+  .user-info{display:flex;align-items:center;gap:12px;}
+  .role-badge{padding:3px 10px;border-radius:20px;font-size:0.72rem;font-weight:600;}
+  .badge-ADMIN{background:rgba(239,68,68,0.15);color:var(--red);border:1px solid var(--red);}
+  .badge-MEMBER{background:rgba(59,130,246,0.15);color:var(--blue);border:1px solid var(--blue);}
+  .btn-logout{padding:6px 14px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:0.82rem;}
+  nav{display:flex;gap:4px;padding:16px 28px;border-bottom:1px solid var(--border);}
+  .nav-btn{padding:8px 16px;border-radius:8px;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:0.85rem;font-weight:500;transition:all 0.2s;}
+  .nav-btn.active,.nav-btn:hover{background:rgba(108,71,255,0.15);color:var(--primary);}
+  .content{padding:24px 28px;}
+  .page{display:none;}
+  .page.active{display:block;}
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin-bottom:24px;}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;}
+  .stat .num{font-size:2rem;font-weight:700;}
+  .stat .lbl{font-size:0.75rem;color:var(--muted);margin-top:3px;}
+  .stat.s-total .num{color:var(--primary);}
+  .stat.s-todo .num{color:var(--yellow);}
+  .stat.s-progress .num{color:var(--blue);}
+  .stat.s-done .num{color:var(--green);}
+  .stat.s-overdue .num{color:var(--red);}
+  .stat.s-projects .num{color:var(--primary);}
+  .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .section-header h2{font-size:1rem;font-weight:600;}
+  .btn-sm{padding:7px 16px;border-radius:8px;border:none;cursor:pointer;font-size:0.82rem;font-weight:600;transition:all 0.2s;}
+  .btn-add-sm{background:var(--primary);color:white;}
+  .btn-add-sm:hover{background:var(--primary-dark);}
+  .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;}
+  .card h3{font-size:0.95rem;font-weight:600;margin-bottom:6px;}
+  .card p{font-size:0.82rem;color:var(--muted);line-height:1.5;margin-bottom:12px;}
+  .card-footer{display:flex;justify-content:space-between;align-items:center;}
+  .card-time{font-size:0.72rem;color:var(--muted);}
+  .btn-del{background:transparent;color:var(--red);border:1px solid var(--red);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:0.75rem;}
+  .tasks-table{width:100%;border-collapse:collapse;}
+  .tasks-table th{text-align:left;padding:10px 14px;font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);}
+  .tasks-table td{padding:12px 14px;font-size:0.85rem;border-bottom:1px solid var(--border);}
+  .tasks-table tr:last-child td{border-bottom:none;}
+  .tasks-table tr:hover td{background:rgba(108,71,255,0.05);}
+  .status-badge{padding:3px 10px;border-radius:20px;font-size:0.72rem;font-weight:600;}
+  .s-TODO{background:rgba(245,158,11,0.15);color:var(--yellow);}
+  .s-IN_PROGRESS{background:rgba(59,130,246,0.15);color:var(--blue);}
+  .s-DONE{background:rgba(34,197,94,0.15);color:var(--green);}
+  .overdue-tag{color:var(--red);font-size:0.72rem;font-weight:600;}
+  select.status-sel{padding:4px 8px;font-size:0.78rem;border-radius:6px;width:auto;}
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;z-index:100;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;width:420px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+  .modal h2{font-size:1.1rem;font-weight:600;margin-bottom:20px;}
+  .modal-footer{display:flex;gap:10px;margin-top:16px;}
+  .btn-cancel{flex:1;padding:10px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-weight:600;}
+  .empty{text-align:center;padding:40px;color:var(--muted);}
+  .toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:10px;color:white;font-weight:600;opacity:0;transform:translateY(20px);transition:all 0.3s;z-index:200;}
+  .toast.show{opacity:1;transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="auth-wrap" id="authWrap">
+  <div class="auth-box">
+    <h1>🗂️ TeamTask</h1>
+    <p id="authSubtitle">Sign in to your account</p>
+    <div id="signupExtra" style="display:none">
+      <div class="form-group"><label>Full Name</label>
+        <input id="authName" placeholder="Your full name"/></div>
+    </div>
+    <div class="form-group"><label>Email</label>
+      <input id="authEmail" type="email" placeholder="you@example.com"/></div>
+    <div class="form-group"><label>Password</label>
+      <input id="authPassword" type="password" placeholder="••••••••"/></div>
+    <div id="roleGroup" class="form-group" style="display:none">
+      <label>Role</label>
+      <select id="authRole">
+        <option value="MEMBER">Member</option>
+        <option value="ADMIN">Admin</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="handleAuth()" id="authBtn">Login</button>
+    <div class="error-msg" id="authError"></div>
+    <div class="auth-switch">
+      <span id="authSwitchText">Don't have an account? </span>
+      <span onclick="toggleAuth()" id="authSwitchLink">Sign Up</span>
+    </div>
+  </div>
+</div>
+
+<div class="app-wrap" id="appWrap">
+  <header>
+    <div class="logo">🗂️ TeamTask</div>
+    <div class="user-info">
+      <span id="headerName" style="font-size:0.85rem;"></span>
+      <span class="role-badge" id="headerRole"></span>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </header>
+  <nav>
+    <button class="nav-btn active" onclick="showPage('dashboard',this)">📊 Dashboard</button>
+    <button class="nav-btn" onclick="showPage('projects',this)">📁 Projects</button>
+    <button class="nav-btn" onclick="showPage('tasks',this)">✅ Tasks</button>
+    <button class="nav-btn" onclick="showPage('members',this)">👥 Members</button>
+  </nav>
+  <div class="content">
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat s-total"><div class="num" id="d-total">0</div><div class="lbl">Total Tasks</div></div>
+        <div class="stat s-todo"><div class="num" id="d-todo">0</div><div class="lbl">To Do</div></div>
+        <div class="stat s-progress"><div class="num" id="d-progress">0</div><div class="lbl">In Progress</div></div>
+        <div class="stat s-done"><div class="num" id="d-done">0</div><div class="lbl">Done</div></div>
+        <div class="stat s-overdue"><div class="num" id="d-overdue">0</div><div class="lbl">Overdue</div></div>
+        <div class="stat s-projects"><div class="num" id="d-projects">0</div><div class="lbl">Projects</div></div>
+      </div>
+      <div class="section-header"><h2>My Tasks</h2></div>
+      <div id="myTasksList"></div>
+    </div>
+    <div class="page" id="page-projects">
+      <div class="section-header">
+        <h2>All Projects</h2>
+        <button class="btn-sm btn-add-sm" onclick="openModal('project')">+ New Project</button>
+      </div>
+      <div class="cards-grid" id="projectsList"></div>
+    </div>
+    <div class="page" id="page-tasks">
+      <div class="section-header">
+        <h2>All Tasks</h2>
+        <button class="btn-sm btn-add-sm" onclick="openModal('task')">+ New Task</button>
+      </div>
+      <div style="overflow-x:auto;background:var(--card);border:1px solid var(--border);border-radius:12px;">
+        <table class="tasks-table">
+          <thead><tr><th>Task</th><th>Project</th><th>Assigned To</th><th>Status</th><th>Due Date</th><th>Action</th></tr></thead>
+          <tbody id="tasksList"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="page" id="page-members">
+      <div class="section-header"><h2>Team Members</h2></div>
+      <div class="cards-grid" id="membersList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="projectModal">
+  <div class="modal">
+    <h2>Create New Project</h2>
+    <div class="form-group"><label>Project Name</label>
+      <input id="pName" placeholder="e.g. Website Redesign"/></div>
+    <div class="form-group"><label>Description</label>
+      <textarea id="pDesc" placeholder="What is this project about?"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('project')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1" onclick="createProject()">Create Project</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="taskModal">
+  <div class="modal">
+    <h2>Create New Task</h2>
+    <div class="form-group"><label>Task Title</label>
+      <input id="tTitle" placeholder="e.g. Design homepage"/></div>
+    <div class="form-group"><label>Description</label>
+      <textarea id="tDesc" placeholder="Task details..."></textarea></div>
+    <div class="form-group"><label>Project</label>
+      <select id="tProject"><option value="">-- Select Project --</option></select></div>
+    <div class="form-group"><label>Assign To</label>
+      <select id="tAssign"><option value="">-- Unassigned --</option></select></div>
+    <div class="form-group"><label>Status</label>
+      <select id="tStatus">
+        <option value="TODO">To Do</option>
+        <option value="IN_PROGRESS">In Progress</option>
+        <option value="DONE">Done</option>
+      </select></div>
+    <div class="form-group"><label>Due Date</label>
+      <input type="date" id="tDue"/></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('task')">Cancel</button>
+      <button class="btn btn-primary" style="flex:1" onclick="createTask()">Create Task</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = '';
+  let currentUser = null;
+  let isLogin = true;
+
+  function toggleAuth() {
+    isLogin = !isLogin;
+    document.getElementById('authBtn').textContent = isLogin ? 'Login' : 'Sign Up';
+    document.getElementById('authSubtitle').textContent = isLogin ? 'Sign in to your account' : 'Create a new account';
+    document.getElementById('authSwitchLink').textContent = isLogin ? 'Sign Up' : 'Login';
+    document.getElementById('authSwitchText').textContent = isLogin ? "Don't have an account? " : 'Already have an account? ';
+    document.getElementById('signupExtra').style.display = isLogin ? 'none' : 'block';
+    document.getElementById('roleGroup').style.display = isLogin ? 'none' : 'block';
+    document.getElementById('authError').textContent = '';
+  }
+
+  async function handleAuth() {
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPassword').value.trim();
+    if (!email || !password) return showError('Please fill all fields!');
+    try {
+      let res;
+      if (isLogin) {
+        res = await fetch(`${API}/api/auth/login`, {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({email, password})
+        });
+      } else {
+        const name = document.getElementById('authName').value.trim();
+        const role = document.getElementById('authRole').value;
+        if (!name) return showError('Please enter your name!');
+        res = await fetch(`${API}/api/auth/signup`, {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({name, email, password, role})
+        });
+      }
+      const data = await res.json();
+      if (data.success) {
+        currentUser = data.user;
+        localStorage.setItem('user', JSON.stringify(currentUser));
+        initApp();
+      } else { showError(data.message); }
+    } catch(e) { showError('Cannot connect to server!'); }
+  }
+
+  function showError(msg) { document.getElementById('authError').textContent = msg; }
+
+  function logout() {
+    currentUser = null;
+    localStorage.removeItem('user');
+    document.getElementById('authWrap').style.display = 'flex';
+    document.getElementById('appWrap').style.display = 'none';
+  }
+
+  function initApp() {
+    document.getElementById('authWrap').style.display = 'none';
+    document.getElementById('appWrap').style.display = 'block';
+    document.getElementById('headerName').textContent = currentUser.name;
+    const rb = document.getElementById('headerRole');
+    rb.textContent = currentUser.role;
+    rb.className = `role-badge badge-${currentUser.role}`;
+    loadDashboard(); loadProjects(); loadTasks(); loadMembers();
+  }
+
+  window.onload = () => {
+    const saved = localStorage.getItem('user');
+    if (saved) { currentUser = JSON.parse(saved); initApp(); }
+  };
+
+  function showPage(name, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`page-${name}`).classList.add('active');
+    btn.classList.add('active');
+    if (name==='dashboard') loadDashboard();
+    if (name==='tasks') loadTasks();
+    if (name==='projects') loadProjects();
+    if (name==='members') loadMembers();
+  }
+
+  async function loadDashboard() {
+    try {
+      const res = await fetch(`${API}/api/dashboard/stats`);
+      const s = await res.json();
+      document.getElementById('d-total').textContent = s.total||0;
+      document.getElementById('d-todo').textContent = s.todo||0;
+      document.getElementById('d-progress').textContent = s.inProgress||0;
+      document.getElementById('d-done').textContent = s.done||0;
+      document.getElementById('d-overdue').textContent = s.overdue||0;
+      document.getElementById('d-projects').textContent = s.projects||0;
+    } catch(e) {}
+    try {
+      const res = await fetch(`${API}/api/tasks/user/${currentUser.id}`);
+      const tasks = await res.json();
+      const el = document.getElementById('myTasksList');
+      if (!tasks.length) { el.innerHTML='<div class="empty">No tasks assigned to you yet.</div>'; return; }
+      el.innerHTML=`<div style="overflow-x:auto;background:var(--card);border:1px solid var(--border);border-radius:12px;">
+        <table class="tasks-table"><thead><tr><th>Task</th><th>Project</th><th>Status</th><th>Due Date</th></tr></thead>
+        <tbody>${tasks.map(t=>`<tr>
+          <td>${esc(t.title)}</td>
+          <td>${t.project?esc(t.project.name):'-'}</td>
+          <td><span class="status-badge s-${t.status}">${t.status.replace('_',' ')}</span></td>
+          <td>${t.dueDate?`<span class="${isPast(t.dueDate)&&t.status!=='DONE'?'overdue-tag':''}">${t.dueDate}</span>`:'-'}</td>
+        </tr>`).join('')}</tbody></table></div>`;
+    } catch(e) {}
+  }
+
+  async function loadProjects() {
+    try {
+      const res = await fetch(`${API}/api/projects`);
+      const projects = await res.json();
+      const el = document.getElementById('projectsList');
+      if (!projects.length) { el.innerHTML='<div class="empty">No projects yet. Create one!</div>'; return; }
+      el.innerHTML=projects.map(p=>`
+        <div class="card">
+          <h3>📁 ${esc(p.name)}</h3>
+          <p>${p.description?esc(p.description):'No description'}</p>
+          <div class="card-footer">
+            <span class="card-time">by ${p.createdBy?esc(p.createdBy.name):'Unknown'}</span>
+            ${currentUser.role==='ADMIN'?`<button class="btn-del" onclick="deleteProject(${p.id})">Delete</button>`:''}
+          </div>
+        </div>`).join('');
+    } catch(e) {}
+  }
+
+  async function createProject() {
+    const name = document.getElementById('pName').value.trim();
+    const desc = document.getElementById('pDesc').value.trim();
+    if (!name) return toast('⚠️ Enter project name!','#ef4444');
+    try {
+      await fetch(`${API}/api/projects`,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({name,description:desc,userId:currentUser.id})});
+      closeModal('project');
+      document.getElementById('pName').value='';
+      document.getElementById('pDesc').value='';
+      loadProjects(); toast('✅ Project created!');
+    } catch(e) { toast('❌ Failed!','#ef4444'); }
+  }
+
+  async function deleteProject(id) {
+    if (!confirm('Delete this project?')) return;
+    await fetch(`${API}/api/projects/${id}`,{method:'DELETE'});
+    loadProjects(); toast('🗑️ Project deleted');
+  }
+
+  async function loadTasks() {
+    try {
+      const res = await fetch(`${API}/api/tasks`);
+      const tasks = await res.json();
+      const el = document.getElementById('tasksList');
+      if (!tasks.length) { el.innerHTML='<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted)">No tasks yet.</td></tr>'; return; }
+      el.innerHTML=tasks.map(t=>`<tr>
+        <td><strong>${esc(t.title)}</strong><br>
+          <span style="font-size:0.75rem;color:var(--muted)">${t.description?esc(t.description).substring(0,50):''}</span></td>
+        <td>${t.project?esc(t.project.name):'-'}</td>
+        <td>${t.assignedTo?esc(t.assignedTo.name):'<span style="color:var(--muted)">Unassigned</span>'}</td>
+        <td>${currentUser.role==='ADMIN'?
+          `<select class="status-sel" onchange="updateStatus(${t.id},this.value)">
+            <option value="TODO" ${t.status==='TODO'?'selected':''}>To Do</option>
+            <option value="IN_PROGRESS" ${t.status==='IN_PROGRESS'?'selected':''}>In Progress</option>
+            <option value="DONE" ${t.status==='DONE'?'selected':''}>Done</option>
+          </select>`:
+          `<span class="status-badge s-${t.status}">${t.status.replace('_',' ')}</span>`}</td>
+        <td>${t.dueDate?`<span class="${isPast(t.dueDate)&&t.status!=='DONE'?'overdue-tag':''}">${t.dueDate}</span>`:'-'}</td>
+        <td>${currentUser.role==='ADMIN'?`<button class="btn-del" onclick="deleteTask(${t.id})">Delete</button>`:'-'}</td>
+      </tr>`).join('');
+    } catch(e) {}
+  }
+
+  async function createTask() {
+    const title = document.getElementById('tTitle').value.trim();
+    const desc = document.getElementById('tDesc').value.trim();
+    const projectId = document.getElementById('tProject').value;
+    const assignedToId = document.getElementById('tAssign').value;
+    const status = document.getElementById('tStatus').value;
+    const dueDate = document.getElementById('tDue').value;
+    if (!title) return toast('⚠️ Enter task title!','#ef4444');
+    if (!projectId) return toast('⚠️ Select a project!','#ef4444');
+    try {
+      await fetch(`${API}/api/tasks`,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({title,description:desc,projectId,assignedToId:assignedToId||null,status,dueDate})});
+      closeModal('task');
+      document.getElementById('tTitle').value='';
+      document.getElementById('tDesc').value='';
+      loadTasks(); loadDashboard(); toast('✅ Task created!');
+    } catch(e) { toast('❌ Failed!','#ef4444'); }
+  }
+
+  async function updateStatus(id,status) {
+    await fetch(`${API}/api/tasks/${id}/status`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
+    loadDashboard(); toast('✅ Status updated!');
+  }
+
+  async function deleteTask(id) {
+    if (!confirm('Delete this task?')) return;
+    await fetch(`${API}/api/tasks/${id}`,{method:'DELETE'});
+    loadTasks(); loadDashboard(); toast('🗑️ Task deleted');
+  }
+
+  async function loadMembers() {
+    try {
+      const res = await fetch(`${API}/api/auth/users`);
+      const users = await res.json();
+      document.getElementById('membersList').innerHTML=users.map(u=>`
+        <div class="card">
+          <h3>👤 ${esc(u.name)}</h3>
+          <p>${esc(u.email)}</p>
+          <div class="card-footer">
+            <span class="role-badge badge-${u.role}">${u.role}</span>
+            <span class="card-time">${u.createdAt?u.createdAt.split('T')[0]:''}</span>
+          </div>
+        </div>`).join('');
+    } catch(e) {}
+  }
+
+  async function openModal(type) {
+    if (type==='task') {
+      const [pRes,uRes] = await Promise.all([fetch(`${API}/api/projects`),fetch(`${API}/api/auth/users`)]);
+      const projects = await pRes.json();
+      const users = await uRes.json();
+      document.getElementById('tProject').innerHTML='<option value="">-- Select Project --</option>'+
+        projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+      document.getElementById('tAssign').innerHTML='<option value="">-- Unassigned --</option>'+
+        users.map(u=>`<option value="${u.id}">${esc(u.name)} (${u.role})</option>`).join('');
+    }
+    document.getElementById(`${type}Modal`).classList.add('open');
+  }
+
+  function closeModal(type) { document.getElementById(`${type}Modal`).classList.remove('open'); }
+
+  function isPast(d) { return new Date(d)<new Date(); }
+
+  function toast(msg,color='#22c55e') {
+    const t=document.getElementById('toast');
+    t.textContent=msg; t.style.background=color;
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),2500);
+  }
+
+  function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+</script>
+</body>
+</html>
